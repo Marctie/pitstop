@@ -2,6 +2,7 @@
 import { newDataKey, wrapKey, unwrapKey, encryptJson, decryptJson, recoveryCode, normalizeRecovery } from './crypto.js';
 import { idbGet, idbSet, idbDel, idbKeys, idbClearAll } from './db.js';
 import { emptyState, normalizeState } from './model.js';
+import { fuelSignature, syncFuelTrips } from './trips.js';
 
 const HEADER = 'header';
 const MAX_SNAPSHOTS = 20;
@@ -37,6 +38,42 @@ export async function unlock(password) {
   await load();
 }
 
+// PIN rapido: la chiave dei dati è avvolta anche con il PIN (meno iterazioni, quindi sblocco veloce).
+// Dopo PIN_MAX_FAILS tentativi errati il PIN viene cancellato e serve la password.
+export const PIN_ITERATIONS = 150_000;
+export const PIN_MAX_FAILS = 5;
+const PIN_RE = /^\d{4,8}$/;
+
+export const pinEnabled = async () => !!(await idbGet('meta', HEADER))?.pin;
+
+export async function setPin(pin) {
+  if (!dataKey) throw new Error('Archivio bloccato');
+  if (!PIN_RE.test(pin)) throw new Error('Il PIN deve avere da 4 a 8 cifre');
+  const h = await idbGet('meta', HEADER);
+  h.pin = await wrapKey(dataKey, pin, PIN_ITERATIONS); h.pinFails = 0;
+  await idbSet('meta', HEADER, h);
+}
+
+export async function removePin() {
+  const h = await idbGet('meta', HEADER);
+  delete h.pin; delete h.pinFails;
+  await idbSet('meta', HEADER, h);
+}
+
+export async function unlockPin(pin) {
+  const h = await idbGet('meta', HEADER);
+  if (!h?.pin) throw new Error('PIN non attivo: usa la password');
+  try { dataKey = await unwrapKey(h.pin, pin); } catch {
+    h.pinFails = (h.pinFails || 0) + 1;
+    const left = PIN_MAX_FAILS - h.pinFails;
+    if (left <= 0) { delete h.pin; delete h.pinFails; await idbSet('meta', HEADER, h); throw new Error('Troppi tentativi: PIN disattivato, usa la password'); }
+    await idbSet('meta', HEADER, h);
+    throw new Error(`PIN errato (${left} tentativi rimasti)`);
+  }
+  if (h.pinFails) { h.pinFails = 0; await idbSet('meta', HEADER, h); }
+  await load();
+}
+
 /** Sblocco con codice di recupero: obbliga a impostare una nuova password. */
 export async function unlockWithRecovery(code, newPassword) {
   const h = await idbGet('meta', HEADER);
@@ -65,6 +102,7 @@ export async function regenerateRecovery() {
 async function load() {
   const enc = await idbGet('vault', 'state');
   state = normalizeState(enc ? await decryptJson(dataKey, enc, 'state') : emptyState());
+  if (state.settings.fuelTripsV !== 1) { syncFuelTrips(state); state.settings.fuelTripsV = 1; queueSave(); } // prima volta: viaggi dai pieni già presenti
   const snaps = await listSnapshots();
   lastSnapshotAt = snaps[0]?.at || 0;
 }
@@ -80,7 +118,9 @@ export function lock() {
 let saving = null; let dirty = false;
 export function update(fn) {
   if (!state) throw new Error('Archivio bloccato');
+  const before = fuelSignature(state);
   fn(state);
+  if (fuelSignature(state) !== before) syncFuelTrips(state); // ogni rifornimento crea/aggiorna il suo viaggio
   for (const l of listeners) l(state);
   queueSave();
 }

@@ -66,7 +66,8 @@ export async function renderSettings(root, c, qs) {
 
   <section class="card"><h3>🔒 Sicurezza</h3>
     <label class="fld inline"><span>Blocco automatico dopo</span><select id="autoLock">${[[1, '1 minuto'], [5, '5 minuti'], [15, '15 minuti'], [60, '1 ora'], [0, 'mai']].map(([m, l]) => `<option value="${m}" ${m === s.autoLockMin ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    <div class="actions"><button class="btn ghost" id="chPw">Cambia password</button><button class="btn ghost" id="newRc">Nuovo codice di recupero</button></div>
+    <div class="actions"><button class="btn ghost" id="chPw">Cambia password</button><button class="btn ghost" id="newRc">Nuovo codice di recupero</button><button class="btn ghost" id="pinBtn" data-cy="pin-btn">Imposta PIN</button><button class="btn ghost" id="pinOff" hidden>Rimuovi PIN</button></div>
+    <p class="tiny muted" id="pinInfo">PIN: sblocco rapido con 4-8 cifre al posto della password. Dopo 5 PIN errati serve la password. È meno robusto della password: chi ha accesso ai file del dispositivo può provare tutti i PIN.</p>
     <p class="tiny muted">Cifratura AES-256-GCM, chiave derivata dalla password con PBKDF2 (600.000 iterazioni). Senza password o codice di recupero i dati non sono leggibili da nessuno, nemmeno da noi.</p>
   </section>
 
@@ -102,6 +103,10 @@ export async function renderSettings(root, c, qs) {
   $('#autoLock', root).onchange = (e) => set((st) => { st.settings.autoLockMin = +e.target.value; }, 'Salvato');
   $('#chPw', root).onclick = () => modal({ title: 'Cambia password', body: '<input type="text" autocomplete="username" value="pitstop" hidden><label class="fld"><span>Password attuale</span><input type="password" name="old" autocomplete="current-password" required></label><label class="fld"><span>Nuova password</span><input type="password" name="pw" minlength="8" autocomplete="new-password" required></label>',
     onSubmit: async (fd) => { await store.flush(); store.lock(); try { await store.unlock(fd.get('old')); } catch (e) { location.reload(); throw e; } await store.changePassword(fd.get('pw')); toast('Password cambiata', 'ok'); c.rerender(); } });
+  store.pinEnabled().then((on) => { const b = $('#pinBtn', root); if (!b) return; b.textContent = on ? 'Cambia PIN' : 'Imposta PIN'; $('#pinOff', root).hidden = !on; });
+  $('#pinBtn', root).onclick = () => modal({ title: 'PIN di sblocco', body: '<label class="fld"><span>Nuovo PIN (4-8 cifre)</span><input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required data-cy="pin-new"></label><label class="fld"><span>Ripeti il PIN</span><input type="password" name="pin2" inputmode="numeric" maxlength="8" autocomplete="off" required data-cy="pin-new2"></label>',
+    submitLabel: 'Salva', onSubmit: async (fd) => { if (fd.get('pin') !== fd.get('pin2')) throw new Error('I PIN non coincidono'); await store.setPin(fd.get('pin')); toast('PIN attivato', 'ok'); track('pin_on'); c.rerender(); } });
+  $('#pinOff', root).onclick = async () => { if (!(await confirmBox('Disattivare il PIN? Servirà di nuovo la password.', 'Disattiva'))) return; await store.removePin(); toast('PIN disattivato', 'ok'); c.rerender(); };
   $('#newRc', root).onclick = async () => { if (!(await confirmBox('Generare un nuovo codice? Quello vecchio smetterà di funzionare.', 'Genera'))) return; showRecovery(await store.regenerateRecovery()); };
   root.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => { applyTheme(b.dataset.theme); c.rerender(); }));
   $('#persist', root)?.addEventListener('click', async () => { toast((await requestPersistence()) ? 'Archiviazione persistente attiva' : 'Il browser non l\'ha concessa: installa l\'app', 'info'); c.rerender(); });

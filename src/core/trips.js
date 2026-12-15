@@ -16,6 +16,7 @@ export function tripType(label = '') {
   return 'privato';
 }
 export const TRIP_TYPES = { privato: 'Privato', 'casa-lavoro': 'Casa ↔ lavoro', lavoro: 'Lavoro' };
+export const TRIP_SOURCES = { weconnect: 'We Connect', rifornimenti: 'Tra due pieni', manuale: 'Manuale' };
 
 /** Riconosce l'intestazione (modello / targa / periodo). */
 export function parseWeConnectHeader(lines) {
@@ -135,4 +136,37 @@ export function tripStats(state, vehicleId, from = '0000', to = '9999') {
     months: Object.keys(byMonth).sort().map((m) => ({ month: m, km: round(byMonth[m], 1) })),
     byHour, byWeekday: byWeekday.map((v) => round(v, 1)), longest,
   };
+}
+
+/** Impronta dei rifornimenti: se non cambia, i viaggi "tra due pieni" non vanno ricalcolati. */
+export const fuelSignature = (state) => state.fuel.map((f) => `${f.id}|${f.vehicleId}|${f.date}|${f.odo}`).sort().join(';');
+
+/**
+ * Viaggi "tra due pieni": per ogni rifornimento, un viaggio dai km del pieno precedente ai km attuali.
+ * Ricalcolati da zero a ogni modifica dei rifornimenti (tipo e note scelti a mano si conservano).
+ * Saltati i periodi già coperti da viaggi We Connect o manuali, per non contare due volte gli stessi km.
+ */
+export function syncFuelTrips(state) {
+  const old = new Map(state.trips.filter((t) => t.source === 'rifornimenti').map((t) => [t.fuelId, t]));
+  const other = state.trips.filter((t) => t.source !== 'rifornimenti');
+  const out = [];
+  for (const vid of new Set(state.fuel.map((f) => f.vehicleId))) {
+    const list = state.fuel.filter((f) => f.vehicleId === vid && f.odo > 0)
+      .sort((a, b) => a.odo - b.odo || a.date.localeCompare(b.date));
+    const covered = other.filter((t) => t.vehicleId === vid);
+    for (let i = 1; i < list.length; i++) {
+      const prev = list[i - 1]; const cur = list[i];
+      const km = round(cur.odo - prev.odo, 1);
+      if (km <= 0) continue;
+      if (covered.some((t) => t.date > prev.date && t.date <= cur.date)) continue;
+      const was = old.get(cur.id);
+      out.push({
+        id: was?.id || 'tr-' + uid(), vehicleId: vid, source: 'rifornimenti', fuelId: cur.id,
+        date: cur.date, dateFrom: prev.date, start: '', end: '', odoStart: prev.odo, odoEnd: cur.odo, km,
+        type: was?.type || 'privato', label: '', from: prev.station || '', to: cur.station || '', note: was?.note || '',
+      });
+    }
+  }
+  state.trips = other.concat(out);
+  return out.length;
 }

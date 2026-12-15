@@ -16,6 +16,7 @@ import { showRecovery } from './ui/recovery.js';
 const app = document.getElementById('app');
 let lastActivity = Date.now();
 let lockTimer = null;
+let forcePassword = false; // dopo "Usa la password" o troppi PIN errati, fino al prossimo sblocco
 
 installErrorHandlers();
 store.onSaveError((e) => { trackError(e, 'save'); toast('⚠️ Salvataggio non riuscito: ' + e.message + '. Fai un backup appena possibile.', 'error', 8000); });
@@ -28,8 +29,17 @@ const logo = `<img src="icons/icon-192.png" alt="" class="lock-logo" width="84" 
 async function showLock() {
   destroyCharts();
   const setUp = await store.isSetUp();
+  const usePin = setUp && !forcePassword && await store.pinEnabled();
   document.body.classList.remove('unlocked');
-  app.innerHTML = setUp ? `
+  app.innerHTML = usePin ? `
+    <main class="lock">
+      ${logo}<h1>Pitstop</h1><p class="muted">I tuoi dati sono cifrati su questo dispositivo.</p>
+      <form id="unlockPin" class="lock-form" autocomplete="off">
+        <label class="fld"><span>PIN</span><input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="off" required autofocus data-cy="pin"></label>
+        <button class="btn primary big" type="submit" data-cy="unlock-pin">Sblocca</button>
+        <button class="btn link" type="button" id="usePw">Usa la password</button>
+      </form>
+    </main>` : setUp ? `
     <main class="lock">
       ${logo}<h1>Pitstop</h1><p class="muted">I tuoi dati sono cifrati su questo dispositivo.</p>
       <form id="unlock" class="lock-form" autocomplete="on">
@@ -58,6 +68,17 @@ async function showLock() {
     try { await store.unlock(new FormData(e.target).get('pw')); await afterUnlock(); }
     catch (err) { toast(err.message, 'error'); btn.disabled = false; btn.textContent = 'Sblocca'; $('[name=pw]').select(); }
   });
+  $('#unlockPin')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('[type=submit]', e.target); btn.disabled = true; btn.textContent = 'Sblocco…';
+    try { await store.unlockPin(new FormData(e.target).get('pin')); await afterUnlock(); }
+    catch (err) {
+      toast(err.message, 'error');
+      if (!(await store.pinEnabled())) { forcePassword = true; return showLock(); }
+      btn.disabled = false; btn.textContent = 'Sblocca'; $('[name=pin]').value = ''; $('[name=pin]').focus();
+    }
+  });
+  $('#usePw')?.addEventListener('click', () => { forcePassword = true; showLock(); });
   $('#setup')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
@@ -91,6 +112,7 @@ function forgot() {
 }
 
 async function afterUnlock() {
+  forcePassword = false;
   const st = store.getState();
   setTelemetry(st.settings.telemetry !== false);
   track('unlock', { vehicles: st.vehicles.length });

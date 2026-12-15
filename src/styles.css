@@ -51,9 +51,14 @@ input, select, textarea, button { font: inherit; color: inherit; }
 .fld input, .fld select, .fld textarea, .toolbar input, .toolbar select, .inline-form input, .veh-switch select {
   width: 100%; min-height: 44px; padding: .55em .75em; border-radius: 11px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
 .fld textarea { resize: vertical; }
-.row2, .row3 { display: grid; gap: 0 .7em; grid-template-columns: 1fr 1fr; }
-.row3 { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 420px) { .row3 { grid-template-columns: 1fr 1fr; } }
+.row2, .row3 { display: grid; gap: 0 .7em; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 420px) { .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 340px) { .row2, .row3 { grid-template-columns: minmax(0, 1fr); } }
+/* Mobile: i campi (data/ora su Android hanno una larghezza minima propria) non escono mai dalla colonna */
+.fld { min-width: 0; }
+.fld input, .fld select, .fld textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.fld input[type=date], .fld input[type=time], .fld input[type=datetime-local] { -webkit-appearance: none; appearance: none; min-height: 42px; }
 .check { display: flex; gap: .55em; align-items: flex-start; margin: .45em 0; cursor: pointer; }
 .check input { width: 20px; height: 20px; accent-color: var(--brand); margin-top: 1px; }
 .checks { display: flex; flex-wrap: wrap; gap: 0 1.2em; }
@@ -145,6 +150,10 @@ input, select, textarea, button { font: inherit; color: inherit; }
 .toolbar select { width: auto; }
 .chips { display: flex; gap: .4em; flex-wrap: wrap; margin-bottom: .6em; }
 .chips.period { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+/* Filtri nella barra: riga intera a scorrimento orizzontale, i pulsanti vanno sotto */
+.toolbar > .chips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 0; padding-bottom: 2px; }
+.toolbar > .chips::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) { .toolbar > .btn { flex: 1 1 auto; } }
 .chip { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: .4em .9em; font-size: .85rem; text-decoration: none; color: var(--text); cursor: pointer; font-weight: 600; }
 .chip.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 
@@ -181,13 +190,13 @@ details summary h3.inline { display: inline; }
 
 /* Modale */
 .modal-back { position: fixed; inset: 0; z-index: 100; background: rgba(2, 6, 23, .55); display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
-.modal { background: var(--card); width: 100%; max-width: 560px; max-height: 92vh; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; animation: up .2s ease-out; }
+.modal { background: var(--card); width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; animation: up .2s ease-out; }
 .modal.wide { max-width: 760px; }
 .modal header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; }
 .modal header h2 { margin: 0; font-size: 1.15rem; }
-.modal form { display: flex; flex-direction: column; min-height: 0; }
-.modal-body { padding: 6px 16px 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.modal footer { display: flex; gap: .5em; padding: 10px 16px calc(12px + var(--safe-b)); border-top: 1px solid var(--line); }
+.modal form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.modal-body { flex: 1 1 auto; min-height: 0; padding: 6px 16px 10px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+.modal footer { flex: none; display: flex; flex-wrap: wrap; gap: .5em; background: var(--card); padding: 10px 16px calc(12px + var(--safe-b)); border-top: 1px solid var(--line); }
 @media (min-width: 640px) { .modal-back { align-items: center; } .modal { border-radius: 20px; } .modal footer { padding-bottom: 12px; } }
 .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .quick .q { display: grid; place-items: center; gap: .3em; margin: 0; cursor: pointer; font-weight: 700; padding: 18px 8px; }

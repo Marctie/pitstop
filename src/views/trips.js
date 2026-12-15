@@ -69,7 +69,7 @@ export function renderTrips(root, c, qs) {
 const k = (t, v, s) => `<div class="card kpi"><span>${t}</span><b>${v}</b><small>${s || '&nbsp;'}</small></div>`;
 const short = (s) => esc((s || '').replace(/,?\s*\d{5}\s.*$/, '').replace(/, Italia$/, '') || '—');
 const row = (t) => `<li class="li click" data-id="${t.id}"><span class="ico">${t.type === 'privato' ? '🚗' : t.type === 'lavoro' ? '💼' : '🏢'}</span>
-  <div class="grow"><b>${short(t.from)} → ${short(t.to)}</b><small>${fmtDate(t.date)} ${esc(t.start || '')}–${esc(t.end || '')} · ${TRIP_TYPES[t.type] || ''}${t.note ? ' · ' + esc(t.note) : ''}</small></div>
+  <div class="grow"><b>${short(t.from)} → ${short(t.to)}</b><small>${t.source === 'rifornimenti' ? `Tra due pieni: ${fmtDate(t.dateFrom)} → ${fmtDate(t.date)}` : `${fmtDate(t.date)} ${esc(t.start || '')}–${esc(t.end || '')}`} · ${TRIP_TYPES[t.type] || ''}${t.note ? ' · ' + esc(t.note) : ''}</small></div>
   <div class="right"><b>${fmtNum(t.km, 1)} km</b>${t.odoEnd ? `<small>${fmtNum(t.odoEnd)}</small>` : ''}</div></li>`;
 
 async function importPdf(c) {
