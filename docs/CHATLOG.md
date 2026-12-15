@@ -39,3 +39,17 @@ Diario di lavoro, aggiornato a ogni passo. Niente nomi, email o segreti: i dati 
 - Repo pubblico creato: github.com/Marctie/pitstop (branch main). GitHub Pages via Actions: deploy riuscito.
 - Sito: https://marctie.github.io/pitstop/ (200) e /privacy.html (200).
 - In attesa dall'utente: token Telegram, progetto Supabase per la telemetria, test chiuso Play (12 tester × 14 giorni).
+
+## 2026-12-15 — Telemetria, bot e decisioni finali
+- Bot Telegram **@PitStopFuelBot** configurato (Bot Control Center/Bot Telegram/Pitstop-Track, `.env` non versionato, admin = ID Telegram dell'utente). Si avvia dalla dashboard del Bot Control Center (autostart disattivo).
+- Telemetria: tabella `pitstop_events` creata con `supabase/telemetry.sql` nel progetto Supabase già usato da Dispensina (script additivo, verificato che non tocca oggetti di Dispensina). Verifica: l'app può solo inserire (lettura anonima 401), il bot legge con la chiave segreta.
+- Segreti GitHub `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` impostati; sito ripubblicato con telemetria attiva; `.env` locale per le build.
+- AAB/APK release ricompilati con telemetria → su Play usare le risposte "caso B" della Data safety (docs/GUIDA_PLAY_CONSOLE.md).
+- **Decisione utente:** NIENTE sincronizzazione cloud tra dispositivi (richiederebbe account Supabase Auth). I dati restano locali e cifrati; si passano tra dispositivi con Esporta/Ripristina backup.
+- Da fare lato utente: pubblicazione Play (test chiuso 12 tester × 14 giorni). Possibile evoluzione futura: lettura OBD2 Wi-Fi diretta nell'app Android (fase 2, vedi STUDIO_OBD2.md).
+
+### Promemoria per modifiche future
+- Sviluppo: `npm run dev` (porta 5180); test: `npm test` (unit) e `npm run e2e` (Cypress); build web: `npm run build`.
+- Android: `npm run build && npx cap sync android`, poi in `android/` `gradlew bundleRelease` con JAVA_HOME = JBR di Android Studio. Incrementare `versionCode`/`versionName` in `android/app/build.gradle` a ogni aggiornamento Play.
+- Keystore in `keystore-privato/` (fuori dal repo): senza non si aggiorna l'app su Play.
+- Push su `main` → GitHub Actions esegue i test e pubblica su https://marctie.github.io/pitstop/.
