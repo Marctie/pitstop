@@ -1,4 +1,4 @@
-// Telemetria anonima: eventi ed errori in una coda locale, inviati a Supabase (tabella app_events, solo inserimento).
+// Telemetria anonima: eventi ed errori in una coda locale, inviati a Supabase (tabella pitstop_events, solo inserimento).
 // Nessun dato del veicolo, nessun importo, nessuna targa: solo nome dell'evento, piattaforma, versione e dettagli tecnici.
 import { platform } from './env.js';
 
@@ -65,7 +65,7 @@ export async function flush() {
   flushing = true;
   try {
     const batch = q.slice(0, 25);
-    const r = await fetch(`${URL_}/rest/v1/app_events`, {
+    const r = await fetch(`${URL_}/rest/v1/pitstop_events`, {
       method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(batch),
     });
     if (r.ok || (r.status >= 400 && r.status < 500)) writeQ(readQ().slice(batch.length)); // 4xx: righe non valide, si scartano

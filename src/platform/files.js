@@ -5,10 +5,13 @@ import { downloadBlob } from '../ui/dom.js';
 
 /** Estrae il testo di un PDF come righe (tutto in locale, nessun invio a server). */
 export async function pdfLines(file, onProgress = () => {}) {
-  const pdfjs = await import('pdfjs-dist');
-  const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-  pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  await import('./polyfills.js');
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  if (!pdfjs.GlobalWorkerOptions.workerPort) {
+    pdfjs.GlobalWorkerOptions.workerPort = new Worker(new URL('./pdf-worker.js', import.meta.url), { type: 'module' });
+  }
+  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
+  const doc = await task.promise;
   const lines = [];
   for (let p = 1; p <= doc.numPages; p++) {
     const page = await doc.getPage(p);
@@ -25,7 +28,7 @@ export async function pdfLines(file, onProgress = () => {}) {
     page.cleanup();
     onProgress(p, doc.numPages);
   }
-  await doc.destroy();
+  await task.destroy();
   return lines;
 }
 
