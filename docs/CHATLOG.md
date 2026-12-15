@@ -34,3 +34,8 @@ Diario di lavoro, aggiornato a ogni passo. Niente nomi, email o segreti: i dati 
 - **Android**: progetto Capacitor `com.pitstoptracker.app`, icone/splash, keystore in `keystore-privato/` (non versionato), AAB e APK firmati e verificati (apksigner), provati su emulatore via DevTools della WebView. Bug trovato solo su dispositivo: un plugin Capacitor restituito da una funzione async viene scambiato per una Promise → notifiche non partivano; corretto e verificato (notifiche visibili nel sistema).
 - **Play Store**: guida e testi in `docs/GUIDA_PLAY_CONSOLE.md`, icona 512, grafica 1024×500, 8 screenshot reali dall'emulatore con dati inventati.
 - **Bot Telegram Pitstop-Track** (cartella Bot Control Center, modellato su Dispence-Track): coda `pitstop_events` su Supabase (`supabase/telemetry.sql`), 10 test verdi, aggiunto alla dashboard (backup del config fatto prima). In attesa del token.
+
+## 2026-12-15 — Pubblicazione
+- Repo pubblico creato: github.com/Marctie/pitstop (branch main). GitHub Pages via Actions: deploy riuscito.
+- Sito: https://marctie.github.io/pitstop/ (200) e /privacy.html (200).
+- In attesa dall'utente: token Telegram, progetto Supabase per la telemetria, test chiuso Play (12 tester × 14 giorni).
