@@ -1,0 +1,9 @@
+{
+  "appId": "com.pitstoptracker.app",
+  "appName": "Pitstop",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false, "backgroundColor": "#0f766e" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_pitstop", "iconColor": "#0f766e" }
+  }
+}

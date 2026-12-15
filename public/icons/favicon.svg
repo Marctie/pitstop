@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <!-- strada -->
+  <path d="M512 1024 L430 700 L594 700 Z" fill="#0b3b45" opacity=".35"/>
+  <!-- contachilometri -->
+  <path d="M232 600 A280 280 0 0 1 792 600" fill="none" stroke="#ffffff" stroke-width="56" stroke-linecap="round" opacity=".95"/>
+  <path d="M232 600 A280 280 0 0 1 330 387" fill="none" stroke="#22c55e" stroke-width="56" stroke-linecap="round"/>
+  <g stroke="#fff" stroke-width="18" stroke-linecap="round" opacity=".9">
+    <line x1="512" y1="360" x2="512" y2="398"/><line x1="342" y1="430" x2="368" y2="456"/><line x1="682" y1="430" x2="656" y2="456"/>
+  </g>
+  <!-- goccia carburante al centro -->
+  <path d="M512 430 C512 430 412 548 412 612 A100 100 0 0 0 612 612 C612 548 512 430 512 430 Z" fill="url(#drop)" stroke="#fff" stroke-width="16"/>
+  <!-- lancetta -->
+  <line x1="512" y1="612" x2="700" y2="470" stroke="#fff" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="512" cy="612" r="34" fill="#fff"/>
+  <circle cx="512" cy="612" r="14" fill="#0e7490"/>
+  
+</svg>

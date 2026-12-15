@@ -1,0 +1,23 @@
+{
+  "name": "Pitstop – Rifornimenti e scadenze auto",
+  "short_name": "Pitstop",
+  "description": "Rifornimenti, consumi, spese, scadenze e statistiche della tua auto. Dati cifrati sul dispositivo.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "lang": "it",
+  "categories": ["auto & vehicles", "finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuovo rifornimento", "url": "./#/rifornimenti?nuovo=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Scadenze", "url": "./#/scadenze", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

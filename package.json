@@ -1,0 +1,38 @@
+{
+  "name": "pitstop",
+  "version": "1.0.0",
+  "description": "Pitstop: rifornimenti, consumi, spese e scadenze dell'auto",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.mjs",
+    "dev": "vite",
+    "build": "vite build && node scripts/harden-web.mjs",
+    "preview": "vite preview",
+    "icons": "node scripts/make-icons.mjs",
+    "e2e": "start-server-and-test \"vite preview --port 4180 --strictPort\" http://localhost:4180 \"cypress run\"",
+    "cy": "cypress open",
+    "cap": "vite build && npx cap sync android"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3",
+    "chart.js": "^4.6.3",
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "cypress": "^13.17.0",
+    "sharp": "^0.35.6",
+    "start-server-and-test": "^3.0.13",
+    "vite": "^6.4.6"
+  },
+  "type": "module"
+}

@@ -1,0 +1,21 @@
+SECONDS;PID;VALUE;UNITS
+0;Engine RPM;800;rpm
+0;Vehicle speed;0;km/h
+0;Engine coolant temperature;60;°C
+0;Control module voltage;14.1;V
+0;MAF air flow rate;3.0;g/s
+10;Engine RPM;2000;rpm
+10;Vehicle speed;50;km/h
+10;Engine coolant temperature;85;°C
+10;Control module voltage;14.0;V
+10;MAF air flow rate;12.0;g/s
+20;Engine RPM;2200;rpm
+20;Vehicle speed;60;km/h
+20;Engine coolant temperature;90;°C
+20;Control module voltage;13.9;V
+20;MAF air flow rate;14.0;g/s
+30;Engine RPM;900;rpm
+30;Vehicle speed;0;km/h
+30;Engine coolant temperature;108;°C
+30;Control module voltage;11.5;V
+30;MAF air flow rate;3.0;g/s
